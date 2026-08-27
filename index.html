@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — A Coragem de Não Agradar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F2EB;
+    --paper-2:#EDE8DD;
+    --ink:#111111;
+    --ink-soft:#3E3B35;
+    --muted:#7A756B;
+    --line:rgba(17,17,17,.16);
+    --navy:#0D1B2A;
+    --gold:#C8A96B;
+    --gold-soft:rgba(200,169,107,.22);
+    --ok:#2F6B4F;
+    --ok-tint:rgba(47,107,79,.09);
+    --bad:#9C3D2E;
+    --bad-tint:rgba(156,61,46,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Instrument Sans',Georgia,serif;
+    font-size:16px;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  p{text-wrap:pretty}
+  ::selection{background:var(--gold-soft)}
+
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:48px 28px 72px;
+    position:relative;
+  }
+
+  /* ---------- screens ---------- */
+  .screen{display:none}
+  .screen.active{display:block;animation:rise .5s cubic-bezier(.22,.8,.32,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .screen.active{animation:none}
+    *{transition:none!important;animation:none!important}
+  }
+
+  /* ---------- intro ---------- */
+  .intro-frame{
+    border:1px solid var(--line);
+    padding:64px 48px 56px;
+    text-align:center;
+    position:relative;
+    background:var(--paper);
+  }
+  .intro-frame::after{
+    content:"";
+    position:absolute;inset:7px;
+    border:1px solid var(--gold);
+    opacity:.55;
+    pointer-events:none;
+  }
+  .kicker{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .intro-book{
+    margin-top:28px;
+    font-family:'Fraunces',Georgia,serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(26px,4.5vw,34px);
+    line-height:1.2;
+  }
+  .intro-authors{
+    margin-top:12px;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .intro-rule{
+    width:56px;height:1px;
+    background:var(--ink);
+    opacity:.4;
+    margin:36px auto;
+  }
+  .intro-title{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:500;
+    font-size:clamp(34px,6vw,52px);
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  .intro-title em{font-style:italic;font-weight:400}
+  .intro-sub{
+    margin-top:22px;
+    color:var(--ink-soft);
+    font-size:17px;
+    max-width:46ch;
+    margin-left:auto;margin-right:auto;
+  }
+  .intro-meta{
+    margin-top:34px;
+    display:flex;
+    justify-content:center;
+    gap:10px 26px;
+    flex-wrap:wrap;
+    font-size:12px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .intro-meta span{display:flex;align-items:center;gap:9px}
+  .intro-meta .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex:none}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:'Instrument Sans',sans-serif;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    padding:16px 36px;
+    background:var(--ink);
+    color:var(--paper);
+    transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+  }
+  .btn:hover{background:#000;transform:translateY(-1px);box-shadow:0 8px 22px rgba(17,17,17,.18)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .btn.gold{background:var(--gold);color:var(--navy)}
+  .btn.gold:hover{background:#D6B97E}
+  .intro-frame .btn{margin-top:44px}
+
+  /* ---------- quiz header ---------- */
+  .q-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:16px;
+    margin-bottom:18px;
+  }
+  .q-count{
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--ink);
+  }
+  .q-count small{color:var(--muted);font-weight:500}
+  .q-tag{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    text-align:right;
+  }
+  .track{height:2px;background:var(--line);margin-bottom:40px;position:relative}
+  .track .fill{
+    position:absolute;left:0;top:0;bottom:0;
+    background:var(--gold);
+    width:0;
+    transition:width .45s cubic-bezier(.22,.8,.32,1);
+  }
+
+  /* ---------- question ---------- */
+  .q-stage{position:relative}
+  .ghost{
+    position:absolute;
+    top:-58px;right:-8px;
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:600;
+    font-size:clamp(120px,24vw,210px);
+    line-height:1;
+    color:rgba(17,17,17,.055);
+    user-select:none;
+    pointer-events:none;
+    z-index:0;
+  }
+  .q-text{
+    position:relative;z-index:1;
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:500;
+    font-size:clamp(22px,3.6vw,28px);
+    line-height:1.28;
+    letter-spacing:-.005em;
+    margin-bottom:34px;
+    min-height:70px;
+  }
+
+  /* ---------- options ---------- */
+  .opts{list-style:none;display:flex;flex-direction:column;gap:11px;position:relative;z-index:1}
+  .opt{
+    width:100%;
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    padding:15px 18px;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:'Instrument Sans',sans-serif;
+    font-size:16.5px;
+    line-height:1.45;
+    text-align:left;
+    cursor:pointer;
+    transition:border-color .16s ease,background .16s ease,transform .16s ease,opacity .25s ease;
+  }
+  .opt:hover:not(:disabled),.opt:focus-visible:not(:disabled){
+    border-color:var(--ink);
+    background:var(--paper-2);
+    transform:translateY(-1px);
+  }
+  .opt:focus-visible{outline:none;box-shadow:0 0 0 2px var(--gold-soft),0 0 0 1px var(--gold)}
+  .opt:disabled{cursor:default}
+  .opt .letter{
+    flex:none;
+    width:30px;height:30px;
+    display:grid;place-items:center;
+    border:1px solid var(--line);
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:600;
+    font-size:15px;
+    text-transform:uppercase;
+    margin-top:1px;
+    transition:all .16s ease;
+  }
+  .opt:hover:not(:disabled) .letter{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+  .opt .mark{
+    flex:none;
+    margin-left:auto;
+    align-self:center;
+    font-size:17px;
+    font-weight:700;
+    opacity:0;
+    transform:scale(.5);
+    transition:all .25s ease;
+  }
+  .q-stage.answered .opt{transform:none}
+  .q-stage.answered .opt:not(.correct):not(.wrong){opacity:.42}
+  .opt.correct{border-color:var(--ok);background:var(--ok-tint)}
+  .opt.correct .letter{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+  .opt.correct .mark{opacity:1;transform:scale(1);color:var(--ok)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-tint)}
+  .opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:var(--paper)}
+  .opt.wrong .mark{opacity:1;transform:scale(1);color:var(--bad)}
+
+  /* ---------- feedback ---------- */
+  .feedback{
+    margin-top:30px;
+    border-top:1px solid var(--line);
+    padding-top:24px;
+    display:none;
+    animation:rise .4s ease both .1s;
+  }
+  .q-stage.answered .feedback{display:block}
+  .fb-kicker{
+    font-size:11px;font-weight:600;
+    letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);
+    display:flex;align-items:center;gap:12px;
+  }
+  .fb-kicker::after{content:"";flex:1;height:1px;background:var(--line)}
+  .fb-verdict{
+    margin-top:14px;
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:600;
+    font-size:20px;
+  }
+  .fb-verdict.ok{color:var(--ok)}
+  .fb-verdict.bad{color:var(--bad)}
+  .fb-note{margin-top:8px;color:var(--ink-soft);font-size:16px;max-width:60ch}
+
+  .next-row{margin-top:32px;display:none}
+  .q-stage.answered .next-row{display:block;animation:rise .4s ease both .15s}
+  .key-hint{
+    margin-top:18px;
+    font-size:11.5px;
+    letter-spacing:.08em;
+    color:var(--muted);
+  }
+  .key-hint kbd{
+    font-family:'Instrument Sans',sans-serif;
+    border:1px solid var(--line);
+    padding:1px 6px;
+    font-size:10.5px;
+    border-radius:3px;
+  }
+
+  /* ---------- result ---------- */
+  .result{
+    background:var(--navy);
+    color:var(--paper);
+    margin:-16px -16px 0;
+    padding:64px 40px 56px;
+    text-align:center;
+  }
+  .result .kicker{color:var(--gold)}
+  .score-line{
+    margin-top:30px;
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:500;
+    line-height:.95;
+    display:flex;align-items:baseline;justify-content:center;gap:6px;
+  }
+  .score-big{font-size:clamp(88px,18vw,150px);letter-spacing:-.03em}
+  .score-of{font-size:clamp(30px,6vw,46px);color:var(--gold);font-style:italic;font-weight:400}
+  .verdict-title{
+    margin-top:26px;
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:500;
+    font-size:clamp(24px,4vw,32px);
+    line-height:1.2;
+  }
+  .verdict-text{
+    margin:18px auto 0;
+    max-width:52ch;
+    color:rgba(245,242,235,.78);
+    font-size:16.5px;
+  }
+  .recap{
+    margin-top:48px;
+    text-align:left;
+    border-top:1px solid rgba(245,242,235,.16);
+    padding-top:34px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px 40px;
+  }
+  .recap-item{
+    display:flex;align-items:baseline;gap:12px;
+    font-size:14px;
+    letter-spacing:.02em;
+    color:rgba(245,242,235,.85);
+  }
+  .recap-item .st{font-weight:700;flex:none;width:14px}
+  .recap-item.hit .st{color:var(--gold)}
+  .recap-item.miss .st{color:#D07A63}
+  .recap-item.miss .lbl{border-bottom:1px solid rgba(208,122,99,.55);padding-bottom:2px}
+  .recap-item .num{color:rgba(245,242,235,.4);font-size:12px;flex:none;width:18px}
+  .review-note{
+    margin-top:30px;
+    font-size:14px;
+    color:rgba(245,242,235,.6);
+    font-style:italic;
+    text-align:left;
+  }
+  .result .btn{margin-top:44px}
+
+  @media (max-width:640px){
+    .wrap{padding:32px 18px 56px}
+    .intro-frame{padding:48px 24px 44px}
+    .result{padding:52px 22px 48px;margin:-8px -8px 0}
+    .recap{grid-template-columns:1fr;gap:9px}
+    .ghost{top:-40px;right:-6px}
+    .key-hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section class="screen active" id="intro">
+    <div class="intro-frame">
+      <div class="kicker">Pedro's Life · Clube de leitura</div>
+      <div class="intro-book">A Coragem de Não Agradar</div>
+      <div class="intro-authors">Ichiro Kishimi &amp; Fumitake Koga</div>
+      <div class="intro-rule"></div>
+      <h1 class="intro-title">Até onde você foi<br><em>na segunda noite?</em></h1>
+      <p class="intro-sub">Um quiz para fixar os ensinamentos das duas primeiras noites — corrigidos na hora, um comentário por resposta, e um veredito no final.</p>
+      <div class="intro-meta">
+        <span><i class="dot"></i>10 perguntas</span>
+        <span><i class="dot"></i>Correção imediata</span>
+        <span><i class="dot"></i>Zero spoilers</span>
+      </div>
+      <button class="btn" id="startBtn">Começar</button>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="screen" id="quiz">
+    <div class="q-head">
+      <div class="q-count"><span id="qNow">01</span> <small>/ 10</small></div>
+      <div class="q-tag" id="qTag"></div>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="q-stage" id="qStage">
+      <div class="ghost" id="ghost">1</div>
+      <h2 class="q-text" id="qText"></h2>
+      <ul class="opts" id="opts"></ul>
+      <div class="feedback">
+        <div class="fb-kicker">Comentário</div>
+        <div class="fb-verdict" id="fbVerdict"></div>
+        <p class="fb-note" id="fbNote"></p>
+      </div>
+      <div class="next-row">
+        <button class="btn" id="nextBtn">Próxima</button>
+        <p class="key-hint">Atalhos: teclas <kbd>A</kbd>–<kbd>E</kbd> respondem · <kbd>Enter</kbd> avança</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="result">
+    <div class="result">
+      <div class="kicker">Resultado</div>
+      <div class="score-line"><span class="score-big" id="scoreBig">0</span><span class="score-of">/ 10</span></div>
+      <div class="verdict-title" id="verdictTitle"></div>
+      <p class="verdict-text" id="verdictText"></p>
+      <div class="recap" id="recap"></div>
+      <p class="review-note" id="reviewNote"></p>
+      <button class="btn gold" id="restartBtn">Refazer o quiz</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+window.__errs=[];
+window.addEventListener('error',function(e){window.__errs.push(e.message)});
+
+const QUESTIONS=[
+  {
+    tag:"Primeira noite · Significado",
+    recap:"Significado das experiências",
+    q:"Para Adler, qual a relação entre o passado e quem somos hoje?",
+    opts:[
+      "Experiências marcantes determinam nossa personalidade de forma definitiva",
+      "O passado não determina nada; apenas os traumas reais têm efeito",
+      "Não somos definidos pelas experiências, mas pelo significado que damos a elas",
+      "O passado molda o caráter, mas não os comportamentos cotidianos",
+      "O passado é irrelevante; só o que importa são os planos futuros"
+    ],
+    correct:2,
+    note:"Adler não nega o que aconteceu — nega que isso decida. Duas pessoas saem da mesma infância com histórias opostas: o significado da experiência é escolhido por quem a vive, e escolhido agora."
+  },
+  {
+    tag:"Primeira noite · Teleologia",
+    recap:"Etiologia × Teleologia",
+    q:"Qual a diferença central entre etiologia e teleologia, como o livro apresenta?",
+    opts:[
+      "Etiologia busca as causas no passado; teleologia busca o objetivo atual por trás do comportamento",
+      "Etiologia estuda o corpo; teleologia estuda a mente",
+      "Etiologia explica pelo inconsciente; teleologia explica pela genética",
+      "Etiologia é usada por Adler; teleologia é usada por Freud",
+      "Etiologia analisa grupos; teleologia analisa indivíduos"
+    ],
+    correct:0,
+    note:"Etiologia pergunta “por que isso aconteceu comigo?”; teleologia pergunta “para que isso me serve hoje?”. O filósofo desloca a explicação do passado para o objetivo presente — é a pedra angular do livro todo."
+  },
+  {
+    tag:"Primeira noite · Objetivos",
+    recap:"Objetivo por trás dos sintomas",
+    q:"Como o filósofo explica o caso do amigo que não consegue sair do quarto?",
+    opts:[
+      "Ele sofreu um trauma que o paralisou",
+      "Ele tem um distúrbio de ansiedade de origem genética",
+      "Foi condicionado pelos pais a se isolar desde criança",
+      "O medo dele é real e justificado por experiências passadas",
+      "Ele fabrica os sintomas (medo, ansiedade) para atingir o objetivo de não sair"
+    ],
+    correct:4,
+    note:"Primeiro vem o objetivo (não sair), depois os sentimentos são fabricados para viabilizá-lo. Não é a ansiedade que prende no quarto — é o quarto que precisa da ansiedade."
+  },
+  {
+    tag:"Primeira noite · Raiva",
+    recap:"Raiva como ferramenta",
+    q:"O episódio da mãe que grita ao telefone e muda de tom na hora (e o café derramado no terno) mostram que:",
+    opts:[
+      "A raiva é uma emoção incontrolável que nos domina",
+      "A raiva é uma ferramenta que fabricamos na hora para dominar a situação",
+      "A raiva é um reflexo acumulado de frustrações antigas",
+      "A raiva só aparece em relacionamentos muito próximos",
+      "A raiva é instintiva, mas pode ser treinada com prática"
+    ],
+    correct:1,
+    note:"A raiva não “aconteceu” com a mãe — ela foi ativada como ferramenta para dominar a situação. Se a emoção fosse causa absoluta, o tom mudado de bate-pronto seria impossível."
+  },
+  {
+    tag:"Primeira noite · Mudança",
+    recap:"A decisão de não mudar",
+    q:"Se todos podem mudar, por que a maioria não muda, segundo o filósofo?",
+    opts:[
+      "Porque mudar exige anos de terapia",
+      "Porque as circunstâncias externas impedem",
+      "Porque falta força de vontade genuína",
+      "Porque manter o estilo de vida atual é mais cômodo; “não consigo mudar” é uma decisão",
+      "Porque o estilo de vida está fixado na infância para sempre"
+    ],
+    correct:3,
+    note:"O estilo de vida não é prisão, é escolha — e permanecer igual também é uma escolha, geralmente a mais cômoda. “Não consigo mudar” quase sempre quer dizer “decidi não arriscar a mudança”."
+  },
+  {
+    tag:"Primeira noite · Estilo de vida",
+    recap:"Estilo de vida",
+    q:"O que é o “estilo de vida” (lifestyle) na teoria adleriana?",
+    opts:[
+      "A visão de mundo e de si mesmo que a pessoa escolheu — e pode reescolher",
+      "O padrão de personalidade herdado geneticamente dos pais",
+      "O conjunto de hábitos e rotinas adquiridos na vida adulta",
+      "O status social e econômico que a pessoa ocupa",
+      "A soma das experiências traumáticas não resolvidas"
+    ],
+    correct:0,
+    note:"Estilo de vida é a sua visão de mundo e de si mesmo — o “wordview”. Foi escolhido (por volta dos dez anos, diz Adler) e, justamente por isso, pode ser reescolhido a qualquer momento."
+  },
+  {
+    tag:"Segunda noite · Inferioridade",
+    recap:"Sentimento de inferioridade",
+    q:"Para o filósofo, o sentimento de inferioridade é:",
+    opts:[
+      "Um defeito de personalidade que precisa ser eliminado",
+      "Um sinal de que a pessoa foi educada de forma repressiva",
+      "Uma doença que tende a piorar com a idade",
+      "Algo objetivo, mensurável por diferenças reais entre pessoas",
+      "Subjetivo — nasce da comparação com o próprio ideal e pode impulsionar o crescimento"
+    ],
+    correct:4,
+    note:"O sentimento de inferioridade é subjetivo e universal: nasce do hiato entre como estou e como gostaria de estar. Mal usado, paralisa; bem usado, é o motor do crescimento."
+  },
+  {
+    tag:"Segunda noite · Complexos",
+    recap:"Complexo de inferioridade",
+    q:"Quando alguém diz “não consigo progredir porque não tenho diploma”, o filósofo chama isso de:",
+    opts:[
+      "Complexo de inferioridade — usar a “causa” como desculpa para não tentar",
+      "Sentimento de inferioridade saudável e realista",
+      "Complexo de superioridade disfarçado",
+      "Uma análise objetiva das próprias limitações",
+      "Procrastinação por falta de disciplina"
+    ],
+    correct:0,
+    note:"A falta de diploma é o sentimento de inferioridade (“sou menos”). Transformá-la em desculpa para não tentar — “por isso não avanço” — é o complexo de inferioridade. A diferença está no uso que se faz dela."
+  },
+  {
+    tag:"Segunda noite · Superioridade",
+    recap:"Complexo de superioridade",
+    q:"O que é, para Adler, o complexo de superioridade (quem se exibe, se vangloria)?",
+    opts:[
+      "Autoestima elevada por conquistas reais",
+      "Um traço comum de personalidades naturalmente líderes",
+      "A atitude de quem assumiu riscos e venceu na vida",
+      "Compensação: aparentar superior para esconder o sentimento de inferioridade",
+      "Ambição saudável voltada a objetivos de longo prazo"
+    ],
+    correct:3,
+    note:"Quem ostenta superioridade está tapando o mesmo buraco de quem se sente inferior — só que com o oposto aparente. Arrogância é inferioridade com uma roupa social melhor."
+  },
+  {
+    tag:"Segunda noite · Competição",
+    recap:"Vida sem competição",
+    q:"“A vida não é uma competição” significa, no livro:",
+    opts:[
+      "Que não devemos ter objetivos nem ambições",
+      "Que competir é moralmente errado e devemos evitá-lo",
+      "Que devemos competir apenas quando as condições são justas",
+      "Que devemos abandonar metas para viver sem pressão",
+      "Não comparar-se com os outros, mas com o próprio eu ideal — os outros são camaradas, não rivais"
+    ],
+    correct:4,
+    note:"Competir com os outros é correr numa pista sem linha de chegada: sempre haverá alguém à frente. O único comparativo saudável é com o seu eu de ontem — e nessa corrida os outros são camaradas, não obstáculos."
+  }
+];
+
+const LETTERS=["a","b","c","d","e"];
+let idx=0,score=0,answered=false;
+const results=[];
+
+const $=function(id){return document.getElementById(id)};
+const screens={intro:$("intro"),quiz:$("quiz"),result:$("result")};
+
+function show(name){
+  Object.keys(screens).forEach(function(k){screens[k].classList.toggle("active",k===name)});
+  window.scrollTo(0,0);
+}
+
+function renderQuestion(){
+  const item=QUESTIONS[idx];
+  answered=false;
+  $("qNow").textContent=String(idx+1).padStart(2,"0");
+  $("qTag").textContent=item.tag;
+  $("fill").style.width=((idx)/QUESTIONS.length*100)+"%";
+  $("ghost").textContent=idx+1;
+  $("qText").textContent=item.q;
+  const stage=$("qStage");
+  stage.classList.remove("answered");
+  const list=$("opts");
+  list.innerHTML="";
+  item.opts.forEach(function(text,i){
+    const li=document.createElement("li");
+    const btn=document.createElement("button");
+    btn.className="opt";
+    btn.type="button";
+    btn.innerHTML='<span class="letter">'+LETTERS[i]+'</span><span>'+text+'</span><span class="mark"></span>';
+    btn.addEventListener("click",function(){answer(i)});
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+  $("nextBtn").textContent=idx===QUESTIONS.length-1?"Ver resultado":"Próxima";
+}
+
+function answer(i){
+  if(answered)return;
+  answered=true;
+  const item=QUESTIONS[idx];
+  const isRight=i===item.correct;
+  if(isRight)score++;
+  results[idx]=isRight;
+  const stage=$("qStage");
+  stage.classList.add("answered");
+  const buttons=document.querySelectorAll(".opt");
+  buttons.forEach(function(btn,j){
+    btn.disabled=true;
+    if(j===item.correct){btn.classList.add("correct");btn.querySelector(".mark").textContent="✓"}
+    if(j===i&&!isRight){btn.classList.add("wrong");btn.querySelector(".mark").textContent="✕"}
+  });
+  const v=$("fbVerdict"),n=$("fbNote");
+  if(isRight){
+    v.textContent="Correto — resposta "+LETTERS[item.correct].toUpperCase()+".";
+    v.className="fb-verdict ok";
+  }else{
+    v.textContent="Não foi essa. A certa é a "+LETTERS[item.correct].toUpperCase()+".";
+    v.className="fb-verdict bad";
+  }
+  n.textContent=item.note;
+  $("fill").style.width=((idx+1)/QUESTIONS.length*100)+"%";
+}
+
+function next(){
+  if(!answered)return;
+  if(idx<QUESTIONS.length-1){
+    idx++;
+    renderQuestion();
+    show("quiz");
+  }else{
+    renderResult();
+    show("result");
+  }
+}
+
+function renderResult(){
+  $("scoreBig").textContent=score;
+  let title,text;
+  if(score===10){
+    title="Você não leu — você digeriu.";
+    text="Domínio completo das duas primeiras noites. Adler diria: ótimo, mas o teste de verdade não é lembrar os conceitos — é perceber onde eles encostam na sua semana. Conhecimento que não muda ação é só erudição.";
+  }else if(score>=8){
+    title="Sólido como uma rocha.";
+    text="Muito bem assimilado para quem acabou de sair da segunda noite. Os pontos que escaparam estão marcados abaixo em vermelho — uma passada rápida neles no livro e fica impecável.";
+  }else if(score>=5){
+    title="O espírito você pegou — os nomes, ainda não.",
+    text="A intuição adleriana está aí, mas os conceitos ainda se misturam um pouco. Teleologia, estilo de vida e os complexos merecem uma segunda olhada antes de avançar para a terceira noite. Releia os resumos do filósofo ao fim de cada capítulo.";
+  }else{
+    title="Normal — o livro é dialogado e denso.";
+    text="Duas noites é pouco para ancorar tudo, ainda mais num formato de diálogo. Reler o “ponto-chave” ao fim de cada noite resolve grande parte disso. E repare: continuar mesmo sem ter fixado tudo também é um jeito saudável de caminhar.";
+  }
+  $("verdictTitle").textContent=title;
+  $("verdictText").textContent=text;
+  const recap=$("recap");
+  recap.innerHTML="";
+  const misses=[];
+  QUESTIONS.forEach(function(item,i){
+    const div=document.createElement("div");
+    div.className="recap-item "+(results[i]?"hit":"miss");
+    div.innerHTML='<span class="num">'+String(i+1).padStart(2,"0")+'</span><span class="st">'+(results[i]?"✓":"✕")+'</span><span class="lbl">'+item.recap+'</span>';
+    recap.appendChild(div);
+    if(!results[i])misses.push(item.recap);
+  });
+  $("reviewNote").textContent=misses.length?("Para revisar antes da terceira noite: "+misses.join(" · ")+"."):"Nada para revisar. Pode abrir a terceira noite com a consciência tranquila.";
+}
+
+$("startBtn").addEventListener("click",function(){
+  idx=0;score=0;results.length=0;
+  renderQuestion();
+  show("quiz");
+});
+$("nextBtn").addEventListener("click",next);
+$("restartBtn").addEventListener("click",function(){
+  idx=0;score=0;results.length=0;
+  renderQuestion();
+  show("quiz");
+});
+
+document.addEventListener("keydown",function(e){
+  if(screens.quiz.classList.contains("active")){
+    if(!answered){
+      const k=e.key.toLowerCase();
+      let i=LETTERS.indexOf(k);
+      if(i===-1&&k>="1"&&k<="5")i=parseInt(k,10)-1;
+      if(i>-1){
+        e.preventDefault();
+        answer(i);
+      }
+    }else if(e.key==="Enter"){
+      e.preventDefault();
+      next();
+    }
+  }else if(screens.intro.classList.contains("active")&&e.key==="Enter"){
+    $("startBtn").click();
+  }
+});
+
+window.__Q=QUESTIONS;
+</script>
+</body>
+</html>
